@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal CKD patient profile metadata. Clients must write FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "name": { "type": "string", "description": "Patient full name" },
+        "birthYear": { "type": "integer", "description": "Birth year (1900-2100)" },
+        "gender": { "type": "string", "enum": ["Nam", "Nữ"], "description": "Patient biological sex for lab reference ranges" },
+        "condition": { "type": "string", "description": "Primary chronic condition name" },
+        "heightCm": { "type": "number", "description": "Height in centimeters (30-260)" },
+        "currentWeightKg": { "type": "number", "description": "Latest synced weight in kg (1-400)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "WeightRecord": {
+      "title": "WeightRecord",
+      "description": "Daily body weight entry. Clients must write FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "description": "ISO date YYYY-MM-DD" },
+        "weightKg": { "type": "number", "description": "Weight in kg (1-400)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "weightKg", "createdAt", "updatedAt"]
+    },
+    "BpRecord": {
+      "title": "BpRecord",
+      "description": "Blood pressure and heart rate reading. Clients must write FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "description": "ISO date YYYY-MM-DD" },
+        "timeLabel": { "type": "string", "description": "Morning/Evening or HH:mm" },
+        "systolic": { "type": "integer", "description": "SYS mmHg (40-300)" },
+        "diastolic": { "type": "integer", "description": "DIA mmHg (20-200)" },
+        "pulse": { "type": "integer", "description": "Heart rate bpm (20-260)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "timeLabel", "systolic", "diastolic", "createdAt", "updatedAt"]
+    },
+    "LabRecord": {
+      "title": "LabRecord",
+      "description": "Laboratory test result entry. Clients must write FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "description": "ISO date YYYY-MM-DD" },
+        "name": { "type": "string", "description": "Canonical test name" },
+        "numericValue": { "type": "number", "description": "Numeric result when applicable" },
+        "textValue": { "type": "string", "description": "Formatted value or qualitative text" },
+        "unit": { "type": "string", "description": "Measurement unit" },
+        "refRange": { "type": "string", "description": "Reference range string" },
+        "groupName": { "type": "string", "enum": ["Sinh hóa", "Công thức máu", "Nước tiểu"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "name", "textValue", "unit", "refRange", "groupName", "createdAt", "updatedAt"]
+    },
+    "PrescriptionRecord": {
+      "title": "PrescriptionRecord",
+      "description": "Doctor prescription record. Clients must write FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "description": "ISO signed date YYYY-MM-DD" },
+        "text": { "type": "string", "description": "Numbered list of drugs and dosage instructions" },
+        "durationDays": { "type": "integer", "description": "Prescription duration in days (1-365)" },
+        "followUpDate": { "type": "string", "description": "Optional follow-up appointment date YYYY-MM-DD" },
+        "reminderEnabled": { "type": "boolean", "description": "Whether 3-day and 1-day reminders are enabled" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "text", "createdAt", "updatedAt"]
+    },
+    "CostLineRecord": {
+      "title": "CostLineRecord",
+      "description": "Individual medical expense line item. Clients must write FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "visitDate": { "type": "string", "description": "Visit ISO date YYYY-MM-DD" },
+        "categoryIndex": { "type": "integer", "description": "0=Khám, 1=XN, 2=CLS, 3=Thuốc, 4=Khác" },
+        "name": { "type": "string", "description": "Item description" },
+        "selfPay": { "type": "integer", "description": "Out-of-pocket VND" },
+        "bhyt": { "type": "integer", "description": "Insurance covered VND" },
+        "bhytOffRoute": { "type": "integer", "description": "Legacy optional field for older records" },
+        "sourceKey": { "type": "string", "description": "Optional dedupe key" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "visitDate", "categoryIndex", "name", "selfPay", "bhyt", "createdAt", "updatedAt"]
+    },
+    "CostVisitMeta": {
+      "title": "CostVisitMeta",
+      "description": "Per-visit metadata override such as medication supply days. Clients must write FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "visitDate": { "type": "string", "description": "Visit ISO date YYYY-MM-DD" },
+        "days": { "type": "integer", "description": "Medication days for monthly cost normalization (1-365)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "visitDate", "days", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Patient profile" },
+    "/users/{userId}/weights/{weightId}": { "schema": { "$ref": "#/entities/WeightRecord" }, "description": "Weight logs" },
+    "/users/{userId}/bp_records/{bpId}": { "schema": { "$ref": "#/entities/BpRecord" }, "description": "Blood pressure logs" },
+    "/users/{userId}/lab_records/{labId}": { "schema": { "$ref": "#/entities/LabRecord" }, "description": "Lab results" },
+    "/users/{userId}/prescriptions/{rxId}": { "schema": { "$ref": "#/entities/PrescriptionRecord" }, "description": "Prescriptions" },
+    "/users/{userId}/cost_lines/{lineId}": { "schema": { "$ref": "#/entities/CostLineRecord" }, "description": "Medical cost lines" },
+    "/users/{userId}/cost_visits/{visitId}": { "schema": { "$ref": "#/entities/CostVisitMeta" }, "description": "Medical visit metadata" }
+  }
+}

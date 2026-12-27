@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hồ sơ sức khoẻ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{
+  --bg:#f2f6f5;--surface:#ffffff;--surface2:#eef4f2;--text:#13201c;--muted:#61716b;
+  --primary:#0f766e;--primary-hi:#14b8a6;--blue:#2563eb;--red:#dc2626;--green:#16a34a;--amber:#d97706;--purple:#7c3aed;--yellow:#eab308;
+  --line:rgba(15,118,110,.16);--shadow:0 10px 28px rgba(15,118,110,.10),0 2px 6px rgba(0,0,0,.04);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0d1412;--surface:#16201d;--surface2:#1d2a26;--text:#e8f1ee;--muted:#93a69f;
+    --primary:#2dd4bf;--primary-hi:#5eead4;--line:rgba(45,212,191,.18);
+    --shadow:0 10px 28px rgba(0,0,0,.38);color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0d1412;--surface:#16201d;--surface2:#1d2a26;--text:#e8f1ee;--muted:#93a69f;
+  --primary:#2dd4bf;--primary-hi:#5eead4;--line:rgba(45,212,191,.18);
+  --shadow:0 10px 28px rgba(0,0,0,.38);color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% -10%,rgba(20,184,166,.16),transparent 42%),radial-gradient(circle at 90% 0%,rgba(37,99,235,.10),transparent 36%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:92px}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.hdr{max-width:680px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.hdr h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.2px}
+.hdr small{display:block;color:var(--muted);font-size:12px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.06);color:var(--text);padding:0}
+.icon-btn.bell{border-color:rgba(234,179,8,.5);background:rgba(234,179,8,.14);color:var(--yellow)}
+.icon-btn .dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.icon-btn .badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--blue);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.avatar-sm{width:100%;height:100%;border-radius:50%;object-fit:cover}
+main{max-width:680px;margin:auto;padding:14px 16px}
+.card{background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 100%,#fff 8%),var(--surface));border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2,.card h3{margin:0 0 8px;font-size:16px;font-weight:800}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);cursor:pointer}
+.kpi .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .val{font:800 22px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;margin-top:4px}
+.kpi .sub{font-size:11px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+button.btn{padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:700 14px/1 system-ui,sans-serif;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.btn.primary{background:linear-gradient(135deg,var(--primary-hi),var(--primary));color:#fff;border:none;box-shadow:0 6px 16px rgba(15,118,110,.28)}
+button.btn.danger{color:var(--red);border-color:rgba(220,38,38,.35);background:rgba(220,38,38,.06)}
+button.btn.sm{padding:8px 12px;min-height:38px;font-size:13px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
+.bbar{width:100%;max-width:640px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;padding:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.tab{border:none;background:transparent;color:var(--muted);padding:8px 4px;border-radius:20px;font:600 11px/1.2 system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab.on{background:rgba(15,118,110,.14);color:var(--primary)}
+.tab svg{width:20px;height:20px}
+.stat-box{background:rgba(15,118,110,.06);border:1px solid rgba(15,118,110,.18);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.stat-box.blue{background:rgba(37,99,235,.06);border-color:rgba(37,99,235,.2)}
+.stat-big{font:800 17px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}
+.stat-pulse{font:800 14px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue)}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.info-box{background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.28);color:var(--blue);border-radius:14px;padding:10px 12px;font-size:13px;margin:10px 0}
+.fu-box{background:rgba(37,99,235,.09);border:1px solid rgba(37,99,235,.32);border-radius:14px;padding:10px 12px;margin:10px 0;display:flex;align-items:center;gap:10px}
+.cat-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.cat-row:last-child{border-bottom:none}
+.money{font:700 15px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace}
+.cost-month{margin-top:10px;padding:11px 12px;border-radius:14px;background:rgba(220,38,38,.09);border:1px solid rgba(220,38,38,.3);color:var(--red);font-weight:700;font-size:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.rx-tag{margin-top:6px;padding:8px 10px;border:1px solid currentColor;border-radius:12px;font-size:12px;font-style:italic;background:color-mix(in srgb,currentColor 8%,transparent)}
+.muted{color:var(--muted);font-size:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:60;background:#13201c;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:24px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+.att-item{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px;background:var(--surface2)}
+.att-item img{width:100%;border-radius:10px;background:#fff;display:block}
+.att-item iframe{width:100%;height:380px;border:none;border-radius:10px;background:#fff}
+.red{color:var(--red)}.green{color:var(--green)}.blue{color:var(--blue)}.amber{color:var(--amber)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <div class="grow">
+      <h1 id="hdrTitle">Hồ sơ sức khoẻ</h1>
+      <small id="hdrSub">Theo dõi: Bệnh thận mạn</small>
+    </div>
+    <button class="icon-btn bell" id="bellBtn" title="Lịch hẹn tái khám" onclick="openFollowUp()"></button>
+    <button class="icon-btn" id="profBtn" title="Hồ sơ & Cân nặng" onclick="openProfile()"></button>
+  </div>
+</header>
+<main id="app"></main>
+<nav class="bottom"><div class="bbar" id="bbar"></div></nav>
+<div class="toast" id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+const KEY='hssk1', META_KEY='hssk_meta_v2';
+let D={p:{name:'',y:'',gender:'Nam',cond:'Bệnh thận mạn',h:'',w:''},wt:[],bp:[],lab:[],rx:[],cost:[]};
+let meta={avatar:'',theme:'auto'};
+let tab=0, selLab='', labGroupOpen={'Sinh hóa':true,'Công thức máu':false,'Nước tiểu':false};
+let attCounts={};
+try{D=Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'));if(!D.p)D.p={};if(!D.wt)D.wt=[];if(!D.bp)D.bp=[];if(!D.lab)D.lab=[];if(!D.rx)D.rx=[];if(!D.cost)D.cost=[];if(!D.ref)D.ref={};}catch(e){}
+try{meta=Object.assign(meta,JSON.parse(localStorage.getItem(META_KEY)||'{}'));}catch(e){}
+if(meta.theme==='light'||meta.theme==='dark')document.documentElement.dataset.theme=meta.theme;
+
+const CG=['Tiền khám','Tiền xét nghiệm','Tiền CLS khác','Tiền thuốc','Chi phí khác'];
+const CONDS=['Bệnh thận mạn','Tiểu đường','Tăng huyết áp','Tim mạch','Gan mật','Gout / Xương khớp','Bệnh mạn tính khác'];
+const REFS={
+  'eGFR':['mL/ph/1,73m²','>=90','Sinh hóa'],
+  'Creatinine':['µmol/L','Nam: 62-106; Nữ: 44-80','Sinh hóa'],
+  'Urea':['mmol/L','1.7-8.3','Sinh hóa'],
+  'Kali':['mmol/L','3.4-4.5','Sinh hóa'],
+  'Natri':['mmol/L','136-146','Sinh hóa'],
+  'Acid uric':['µmol/L','Nam: 202-416; Nữ: 142-339','Sinh hóa'],
+  'Glucose':['mmol/L','3.9-5.6','Sinh hóa'],
+  'HbA1c':['%','<5.7','Sinh hóa'],
+  'LDL':['mmol/L','<3.4','Sinh hóa'],
+  'GGT':['U/L','Nam: <60; Nữ: <40','Sinh hóa'],
+  'AST':['U/L','Nam: <40; Nữ: <32','Sinh hóa'],
+  'ALT':['U/L','Nam: <41; Nữ: <33','Sinh hóa'],
+  'Hb':['g/L','Nam: 130-170; Nữ: 120-160','Công thức máu'],
+  'HCT':['%','Nam: 40-50; Nữ: 36-44','Công thức máu'],
+  'ACR niệu':['mg/mmol','<2.5','Nước tiểu'],
+  'SG':['','1.005-1.030','Nước tiểu'],
+};
+
+// IndexedDB for storing uploaded prescription images/PDFs directly inside browser
+const DB_NAME='hssk_rx_files', STORE='files';
+function openDb(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'}).createIndex('date','date');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbAddFile(date,file){
+  const db=await openDb();
+  const dataUrl=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file);});
+  const rec={id:`${date}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,date,name:file.name||'Don thuoc',type:file.type||'image/jpeg',dataUrl,ts:Date.now()};
+  await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rec);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});
+  await refreshAttCounts();
+}
+async function idbListFiles(date){
+  const db=await openDb();
+  return new Promise((res)=>{const tx=db.transaction(STORE,'readonly');const idx=tx.objectStore(STORE).index('date');const req=idx.getAll(date);req.onsuccess=()=>res((req.result||[]).sort((a,b)=>b.ts-a.ts));req.onerror=()=>res([]);});
+}
+async function idbDeleteFile(id){
+  const db=await openDb();
+  await new Promise((res)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=res;});
+  await refreshAttCounts();
+}
+async function idbDeleteByDate(date){
+  const files=await idbListFiles(date);
+  for(const f of files)await idbDeleteFile(f.id);
+}
+async function refreshAttCounts(){
+  try{
+    const db=await openDb();
+    const all=await new Promise((res)=>{const tx=db.transaction(STORE,'readonly');const req=tx.objectStore(STORE).getAll();req.onsuccess=()=>res(req.result||[]);req.onerror=()=>res([]);});
+    const m={};all.forEach(x=>{m[x.date]=(m[x.date]||0)+1});attCounts=m;
+    render();
+  }catch(e){}
+}
+
+const $=id=>document.getElementById(id);
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Không lưu được trên trình duyệt này.')}};
+const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
+let toastTimer;function toast(s){const el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+const today=()=>new Date().toLocaleDateString('sv');
+const vnDate=d=>String(d||'').replace(/^(\d{4})-(\d{2})-(\d{2}).*$/,'$3/$2/$1');
+const shortDate=d=>String(d||'').replace(/^(\d{4})-(\d{2})-(\d{2}).*$/,'$3/$2');
+const parseDate=v=>{v=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(!m)return'';const r=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;const dt=new Date(r);return!isNaN(dt)&&dt.toISOString().startsWith(r)?r:''};
+const num=s=>{const n=parseFloat(String(s??'').replace('*','').replace(',','.'));return isFinite(n)?n:null};
+const money=v=>Math.round(v||0).toLocaleString('vi-VN')+' đ';
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+const normKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim();
+
+const isSg=n=>/^SG\b|tỷ trọng/i.test(String(n||'').trim());
+function vnOnly(raw){
+  const t=String(raw||'').trim();if(!t)return t;
+  const map={negative:'Âm tính',positive:'Dương tính',normal:'Bình thường',trace:'Vết',clear:'Trong',cloudy:'Đục',yellow:'Vàng','light yellow':'Vàng nhạt','pale yellow':'Vàng nhạt'};
+  if(map[t.toLowerCase()])return map[t.toLowerCase()];
+  if(t.includes('/')){
+    const p=t.split('/').map(x=>x.trim()).filter(Boolean);
+    if(p.length===2){
+      const hasVn=x=>/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]|tính|bình thường|trong|đục|vàng|vết/i.test(x);
+      if(hasVn(p[0])&&!hasVn(p[1]))return p[0];
+      if(hasVn(p[1])&&!hasVn(p[0]))return p[1];
+      if(map[p[0].toLowerCase()]&&!map[p[1].toLowerCase()])return p[1];
+      if(map[p[1].toLowerCase()]&&!map[p[0].toLowerCase()])return p[0];
+    }
+  }
+  return t;
+}
+function fmtLab(name,val){
+  const s=vnOnly(val),n=num(s);
+  if(n!==null&&/^[\d.,]+\s*\*?$/.test(String(val).trim()))return isSg(name)?n.toFixed(3):String(Math.round(n*100)/100);
+  return s;
+}
+function resolveGenderRef(refRange){
+  const raw=vnOnly(refRange||'');if(!raw)return'';
+  const f=(D.p.gender||'Nam')==='Nữ';
+  const mm=raw.match(/(?:^|[;,\/\s])(?:Nam|Male|M)\s*[:=]?\s*([<>≤≥]?\s*[\d.,]+(?:\s*[-–]\s*[\d.,]+)?)/i);
+  const fm=raw.match(/(?:^|[;,\/\s])(?:Nữ|Female|F)\s*[:=]?\s*([<>≤≥]?\s*[\d.,]+(?:\s*[-–]\s*[\d.,]+)?)/i);
+  if(mm&&fm)return(f?fm[1]:mm[1]).trim();
+  if(f&&fm)return fm[1].trim();
+  if(!f&&mm)return mm[1].trim();
+  return raw.replace(/^(?:Nam|Nữ|Male|Female)\s*[:=]\s*/i,'').trim();
+}
+function dispRef(r){return resolveGenderRef(r).replace(/\s*[-–]\s*/g,' - ').replace(/^<=\s*/,'≤ ').replace(/^>=\s*/,'≥ ').replace(/^<\s*/,'< ').replace(/^>\s*/,'> ').trim()}
+function labRef(name){return (D.ref&&D.ref[name])||REFS[name]||['','','Sinh hóa']}
+function labStatus(name,val,rawRef){
+  const r=resolveGenderRef(rawRef||labRef(name)[1]||'').replace(',','.').replace('≤','<=').replace('≥','>=').trim();
+  if(!r)return'';
+  const n=typeof val==='number'?val:num(val);
+  if(n===null||!/^[\d.,]+\s*\*?$/.test(String(val).trim())){
+    return /^Âm tính/i.test(r)&&!/^Âm tính/i.test(vnOnly(val))?'cao':'';
+  }
+  const m=r.match(/([\d.]+)\s*[-–]\s*([\d.]+)/);
+  if(m){const lo=+m[1],hi=+m[2];return n<lo?'thấp':n>hi?'cao':''}
+  const le=r.match(/^<=?\s*([\d.]+)/);if(le)return n>+le[1]?'cao':'';
+  const ge=r.match(/^>=?\s*([\d.]+)/);if(ge)return n<+ge[1]?'thấp':'';
+  return'';
+}
+function latestLab(name){return D.lab.filter(x=>x.n.toLowerCase()===name.toLowerCase()).sort((a,b)=>a.d.localeCompare(b.d)).pop()}
+
+// Drug parsing & same-day merging with quantity summing
+const DR=[
+  [/irbesartan|aprovel/i,'irbesartan','arb'],[/losartan|valsartan|telmisartan|candesartan/i,'','arb'],
+  [/carvedilol/i,'carvedilol','beta'],[/bisoprolol|metoprolol|nebivolol/i,'','beta'],
+  [/atorvastatin/i,'atorvastatin','statin'],[/rosuvastatin|simvastatin/i,'','statin'],
+  [/dapagliflozin|forxiga/i,'dapagliflozin','sglt'],[/empagliflozin|jardiance/i,'empagliflozin','sglt'],
+  [/silymarin|livosil/i,'silymarin','gan'],[/phospholipid|livolin/i,'phospholipid','gan'],
+  [/amlodipin|norvasc|nifedipin|lercanidipin/i,'','ccb'],[/metformin|glucophage/i,'metformin','dm'],
+  [/omeprazol|losec/i,'omeprazol','ppi'],[/esomeprazol|nexium/i,'esomeprazol','ppi'],
+  [/pantoprazol|controloc/i,'pantoprazol','ppi'],[/furosemid|lasix/i,'furosemid','diuretic'],
+  [/allopurinol|zyloric/i,'allopurinol','gout'],[/febuxostat|uloric/i,'febuxostat','gout'],
+  [/paracetamol|acetaminophen|efferalgan|hapacol/i,'paracetamol','pain']
+];
+const QTY_TAIL=/(?:\s*[—–\-,]\s*(?:SL|số lượng)\s*[:=]?\s*|\s*[—–\-,]\s*|\s*\(\s*|\s+)([\d.,]+)\s*(viên|gói|ống|chai|hộp|vỉ|v)\s*\)?\s*$/i;
+const QTY_SUB=/(?:số lượng|SL)\s*[:=]?\s*([\d.,]+)\s*(viên|gói|ống|chai|hộp|vỉ|v)\b/i;
+const normUnit=u=>({v:'viên',vien:'viên','viên':'viên',goi:'gói','gói':'gói',ong:'ống','ống':'ống',chai:'chai',hop:'hộp','hộp':'hộp',vi:'vỉ','vỉ':'vỉ'}[String(u||'').toLowerCase()]||u);
+const stripQty=s=>String(s||'').replace(QTY_TAIL,'').trim().replace(/[–—\-,]+$/,'').trim();
+function medMatchKey(name){
+  const r=DR.find(x=>x[0].test(name));if(r&&r[1])return r[1];
+  const s=name.replace(/[\d.,]+\s*(mcg|mg|g|ml|iu)\b/ig,' ').replace(/\b(stada|traphaco|dhm|tvp|agimexpharm|hataphar|imexpharm|pymepharco|dhg|tablet|cap|capsule)\b/ig,' ');
+  return normKey(s).split(' ').find(w=>w.length>=3)||normKey(name);
+}
+function parseEntries(t){
+  const out=[];
+  for(const line of String(t||'').split('\n')){
+    if(!line.trim())continue;
+    const m=line.match(/^\s*\d{1,2}\s*[.)]\s*(.+)/);
+    if(m){
+      const body=m[1].trim(),qm=body.match(QTY_TAIL);
+      const name=stripQty(body);
+      out.push({name,key:medMatchKey(name),qty:qm?num(qm[1]):null,unit:qm?normUnit(qm[2]):'',how:[]});
+    }else if(out.length){
+      const qs=line.match(QTY_SUB);
+      if(qs&&out[out.length-1].qty===null){out[out.length-1].qty=num(qs[1]);out[out.length-1].unit=normUnit(qs[2]);}
+      else out[out.length-1].how.push(line.trim());
+    }
+  }
+  return out;
+}
+function mergeRxText(oldT,newT){
+  const base=parseEntries(oldT),inc=parseEntries(newT);
+  if(!base.length||!inc.length)return{text:[oldT.trim(),newT.trim()].filter(Boolean).join('\n'),added:inc.length||1,merged:0};
+  let added=0,merged=0;
+  for(const it of inc){
+    const ex=base.find(b=>b.key===it.key);
+    if(ex){
+      if(ex.qty!==null&&it.qty!==null){ex.qty+=it.qty;if(!ex.unit)ex.unit=it.unit}
+      else if(ex.qty===null&&it.qty!==null){ex.qty=it.qty;ex.unit=it.unit}
+      if(!ex.how.length&&it.how.length)ex.how.push(...it.how);
+      merged++;
+    }else{base.push(it);added++}
+  }
+  const text=base.map((e,i)=>{
+    const q=e.qty!==null?` — ${Math.round(e.qty*100)/100} ${e.unit||'viên'}`:'';
+    return `${i+1}. ${e.name}${q}`+(e.how.length?'\n   '+e.how.join('\n   '):'');
+  }).join('\n');
+  return{text,added,merged};
+}
+function latestActiveFollowUp(){
+  const sorted=[...D.rx].sort((a,b)=>a.d.localeCompare(b.d));
+  const last=sorted[sorted.length-1];
+  if(!last||!last.fu||last.fu<today())return null;
+  return last;
+}
+
+// Highlight BP/pulse bold inside bullet text
+const hlBp=txt=>E(txt).replace(/(\d{2,3}\/\d{2,3}(?:\s*mmHg)?|nhịp\s*[&lt;&gt;≥≤]?\s*\d{2,3}|Δ\s*[+-]?\d+\/[+-]?\d+|\d+\/\d+\s*lần)/gi,'<b style="color:var(--text);font-family:ui-monospace,Consolas,monospace">$1</b>');
+
+function bpStat(a){if(!a.length)return null;const p=a.filter(x=>x.u);return{n:a.length,s:avg(a.map(x=>x.s)),t:avg(a.map(x=>x.t)),u:p.length?avg(p.map(x=>x.u)):null,from:a[0].d,to:a[a.length-1].d}}
+function bpBoxHtml(title,stat,cls='',emptyText='Chưa có số đo',ds=null,dd=null){
+  if(!stat)return`<div class="stat-box ${cls}"><div class="muted">${E(title)}</div><div class="muted">${E(emptyText)}</div></div>`;
+  const col=stat.s>=135||stat.t>=85?'var(--red)':stat.s<95||stat.t<60?'var(--amber)':stat.s<120&&stat.t<80?'var(--green)':'var(--text)';
+  let delta='';if(ds!==null&&dd!==null){const dc=(ds>0||dd>0)?'var(--red)':(ds<0||dd<0)?'var(--green)':'var(--muted)';delta=` <b style="color:${dc};font-family:ui-monospace,Consolas,monospace;font-size:12px">(Δ ${ds>0?'+':''}${ds}/${dd>0?'+':''}${dd})</b>`}
+  return`<div class="stat-box ${cls}"><div class="muted" style="font-weight:600">${E(title)}</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px"><span class="stat-big" style="color:${col}">${stat.s}/${stat.t} mmHg</span><span class="stat-pulse">Nhịp ${stat.u??'–'}</span>${delta}</div><div class="muted">${stat.n} lần đo • ${shortDate(stat.from)}–${shortDate(stat.to)}</div></div>`;
+}
+function bpChartSvg(list){
+  const a=list.slice(-30);if(!a.length)return'<p class="muted">Chưa có số đo.</p>';
+  const vals=a.flatMap(x=>[x.s,x.t,x.u||x.t]),lo=Math.max(40,Math.min(...vals)-8),hi=Math.max(150,Math.max(...vals)+8),r=hi-lo||1;
+  const pt=(arr,key)=>arr.map((x,i)=>[32+(arr.length>1?i*276/(arr.length-1):138),128-((x[key]??lo)-lo)/r*110]);
+  const yOf=v=>128-(v-lo)/r*110;
+  const poly=(ps,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${ps.map(p=>p.join(',')).join(' ')}"/>`+ps.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="${c}"/>`).join('');
+  return`<svg viewBox="0 0 320 144" style="width:100%"><line x1="28" x2="312" y1="${yOf(135)}" y2="${yOf(135)}" stroke="#dc2626" stroke-dasharray="4 3" opacity=".5"/><line x1="28" x2="312" y1="${yOf(120)}" y2="${yOf(120)}" stroke="#16a34a" stroke-dasharray="4 3" opacity=".5"/>${poly(pt(a,'s'),'#dc2626')}${poly(pt(a,'t'),'#2563eb')}${a.some(x=>x.u)?poly(pt(a.filter(x=>x.u),'u'),'#16a34a'):''}<g fill="currentColor" font-size="10" opacity=".7"><text x="2" y="${yOf(135)+3}">135</text><text x="2" y="${yOf(120)+3}">120</text></g></svg>`;
+}
+function donutSvg(bhyt,self){
+  const tot=bhyt+self||1,r=46,c=2*Math.PI*r,bLen=c*(bhyt/tot);
+  return`<svg viewBox="0 0 120 120" style="width:124px;height:124px;flex-shrink:0"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#dc2626" stroke-width="18"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="#16a34a" stroke-width="18" stroke-dasharray="${bLen} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="57" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">Tổng</text><text x="60" y="71" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">${tot>=1e6?(tot/1e6).toFixed(2)+'tr':Math.round(tot/1000)+'k'}</text></svg>`;
+}
+
+function render(){
+  const titles=['Hồ sơ sức khoẻ','Huyết áp & Nhịp tim','Kết quả xét nghiệm','Đơn thuốc','Chi phí KCB'];
+  $('hdrTitle').textContent=titles[tab];
+  $('hdrSub').textContent=`Theo dõi: ${D.p.cond||'Bệnh thận mạn'}`;
+  const fu=latestActiveFollowUp();
+  const bell=$('bellBtn');
+  bell.innerHTML=fu&&fu.rem
+    ?'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-5-5.92V4a1 1 0 1 0-2 0v1.08A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="dot"></span>'
+    :'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 18.69L7.84 6.14 5.27 3.49 4 4.76l2.8 2.8v.01c-.52.99-.8 2.16-.8 3.42v5l-2 2v1h13.73l2 2L21 19.72l-1-1.03zM12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-7.32V11c0-3.08-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68c-.15.03-.29.08-.42.12-.1.03-.2.07-.3.11L18 14.68z"/></svg>'+(fu?'<span class="dot"></span>':'');
+  $('profBtn').innerHTML=meta.avatar?`<img class="avatar-sm" src="${meta.avatar}" alt="Avatar">`:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 1.79-8 4v2h16v-2c0-2.21-3.58-4-8-4z"/></svg>';
+
+  const navDefs=[
+    ['Tổng quan','<path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>'],
+    ['Huyết áp','<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.5 5.5 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A6 6 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>'],
+    ['Xét nghiệm','<path d="M7 2v2h1v14a4 4 0 0 0 8 0V4h1V2H7zm7 16a2 2 0 0 1-4 0v-6h4v6zm0-8h-4V4h4v6z"/>'],
+    ['Đơn thuốc','<path d="M4.22 11.29l7.07-7.07a5 5 0 0 1 7.07 7.07l-7.07 7.07a5 5 0 0 1-7.07-7.07zm9.9-4.24L11.29 9.9l2.83 2.83 2.83-2.83a3 3 0 0 0-2.83-2.85z"/>'],
+    ['Chi phí','<path d="M19 3H5a2 2 0 0 0-2 2v14l3-2 3 2 3-2 3 2 3-2 3 2V5a2 2 0 0 0-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z"/>'],
+  ];
+  $('bbar').innerHTML=navDefs.map((x,i)=>`<button class="tab ${tab===i?'on':''}" onclick="tab=${i};render()"><svg viewBox="0 0 24 24" fill="currentColor">${x[1]}</svg>${x[0]}</button>`).join('');
+
+  $('app').innerHTML=[renderOverview,renderBp,renderLab,renderRx,renderCost][tab]();
+}
+
+function renderOverview(){
+  const cond=D.p.cond||'Bệnh thận mạn';
+  const from7=new Date(Date.now()-7*864e5).toLocaleDateString('sv');
+  const bp7=bpStat(D.bp.filter(x=>x.d>=from7));
+  const eG=latestLab('eGFR'),kL=latestLab('Kali'),gL=latestLab('Glucose'),aL=latestLab('HbA1c'),ggt=latestLab('GGT'),ua=latestLab('Acid uric');
+  const visits={};D.cost.forEach(v=>visits[v.d]=v);
+  const lastCostDate=Object.keys(visits).sort().pop();
+  let monthly=null;
+  if(lastCostDate){const v=visits[lastCostDate],tot=v.lines.reduce((s,l)=>s+(l.s||0)+(l.bh||0),0),d=v.days||(D.rx.find(x=>x.d===lastCostDate)?.n)||0;if(d>0)monthly=Math.round(tot/d*30)}
+  const kpiBp={t:'HA TB 7 ngày',v:bp7?`${bp7.s}/${bp7.t}`:'–',s:'mmHg',go:1,c:'var(--red)'};
+  const kpiCost={t:'KCB / tháng',v:monthly?(monthly>=1e6?(monthly/1e6).toFixed(2)+'tr':Math.round(monthly/1000)+'k'):'–',s:'quy đổi 30 ngày',go:4,c:'var(--purple)'};
+  const labTile=(t,r,u,c)=>({t,v:r?fmtLab(r.n,r.v):'–',s:u,go:2,c});
+  let tiles;
+  if(/tiểu đường/i.test(cond))tiles=[labTile('Glucose',gL,'mmol/L','var(--blue)'),labTile('HbA1c',aL,'%','var(--amber)'),kpiBp,kpiCost];
+  else if(/gan/i.test(cond))tiles=[labTile('GGT',ggt,'U/L','var(--amber)'),labTile('ALT',latestLab('ALT'),'U/L','var(--blue)'),kpiBp,kpiCost];
+  else if(/gout/i.test(cond))tiles=[labTile('Acid uric',ua,'µmol/L','var(--amber)'),kpiBp,labTile('Creatinine',latestLab('Creatinine'),'µmol/L','var(--blue)'),kpiCost];
+  else tiles=[kpiBp,labTile('eGFR',eG,'mL/ph/1,73m²','var(--blue)'),labTile('Kali',kL,'mmol/L','var(--amber)'),kpiCost];
+
+  const allDates=[...new Set(D.lab.map(x=>x.d))].sort();
+  const latestD=allDates[allDates.length-1];
+  const alerts=[];
+  for(const n of [...new Set(D.lab.map(x=>x.n))]){
+    const x=latestLab(n);if(!x)continue;
+    const valStr=fmtLab(n,x.v),rr=x.r||labRef(n)[1],st=labStatus(n,valStr,rr);
+    if(st){const dNote=x.d!==latestD?` (${vnDate(x.d)})`:'';const dr=dispRef(rr);alerts.push(`<li>${E(n)}: <b class="red">${E(valStr)}</b> ${dr?`${st} hơn ngưỡng ${E(dr)}`:st}${dNote}</li>`)}
+  }
+  let cmpHtml='<p class="muted">Cần ít nhất 2 ngày xét nghiệm để so sánh.</p>';
+  if(allDates.length>=2){
+    const curD=allDates[allDates.length-1],prevD=allDates[allDates.length-2],rows=[];
+    D.lab.filter(x=>x.d===curD).forEach(cur=>{
+      const prev=D.lab.filter(x=>x.n===cur.n&&x.d<curD).sort((a,b)=>a.d.localeCompare(b.d)).pop();
+      if(!prev)return;
+      const pv=fmtLab(cur.n,prev.v),cv=fmtLab(cur.n,cur.v),rr=cur.r||labRef(cur.n)[1];
+      const ps=labStatus(cur.n,pv,rr),cs=labStatus(cur.n,cv,rr);
+      let cls='',note='không đổi';
+      if(pv!==cv){
+        if(!ps&&!cs){cls='';note='trong ngưỡng';}
+        else{
+          const pn=num(pv),cn=num(cv);
+          if(cur.n==='eGFR'&&pn!==null&&cn!==null){cls=cn>pn?'green':'red';note=cn>pn?'tốt hơn':'xấu hơn'}
+          else if(/^(Creatinine|Urea|GGT|AST|ALT|ACR niệu|Acid uric|LDL|Glucose|HbA1c)$/.test(cur.n)&&pn!==null&&cn!==null){cls=cn<pn?'green':'red';note=cn<pn?'tốt hơn':'xấu hơn'}
+          else{cls=cs?'red':'green';note=cs?'cần theo dõi':'trong ngưỡng'}
+        }
+      }
+      rows.push(`<li><b>${E(cur.n)}</b>: <span class="${cls}">${E(pv)} → ${E(cv)} (${note})</span>${prev.d!==prevD?` <span class="muted">(${vnDate(prev.d)})</span>`:''}</li>`);
+    });
+    cmpHtml=`<ul style="margin:6px 0 0;padding-left:18px">${rows.join('')||'<li class="muted">Không có thay đổi.</li>'}</ul>`;
+  }
+  return`
+    <div class="kpi-grid">${tiles.map(x=>`<div class="kpi" onclick="tab=${x.go};render()"><div class="lbl">${E(x.t)}</div><div class="val" style="color:${x.c}">${E(x.v)}</div><div class="sub">${E(x.s)}</div></div>`).join('')}</div>
+    <div class="card"><h2>Chỉ số cần chú ý${latestD?` <span class="muted" style="font-weight:600">• XN gần nhất ${vnDate(latestD)}</span>`:''}</h2>${alerts.length?`<ul style="margin:6px 0 0;padding-left:18px">${alerts.join('')}</ul>`:'<p class="muted">Các chỉ số gần nhất đang nằm trong ngưỡng bình thường.</p>'}</div>
+    <div class="card"><h2>So sánh XN gần nhất</h2>${cmpHtml}</div>
+    <div class="card"><h2>Hồ sơ tóm tắt</h2><div class="muted">${E(D.p.name||'Chưa nhập tên')} • ${E(D.p.gender||'Nam')} • ${E(cond)}${D.p.h&&D.p.w?` • BMI ${(D.p.w/((D.p.h/100)**2)).toFixed(1)}`:''}</div></div>`;
+}
+
+function renderBp(){
+  const sorted=[...D.bp].sort((a,b)=>(a.d+(a.h||'')).localeCompare(b.d+(b.h||'')));
+  const lastD=sorted.length?new Date(sorted[sorted.length-1].d):new Date();
+  const back=n=>{const d=new Date(lastD);d.setDate(d.getDate()-n+1);return sorted.filter(x=>x.d>=d.toISOString().slice(0,10))};
+  const m30=back(30),s30=bpStat(m30),s7=bpStat(back(7));
+  const rx=[...D.rx].sort((a,b)=>a.d.localeCompare(b.d));
+  const between=rx.length>=2?bpStat(sorted.filter(x=>x.d>=rx[rx.length-2].d&&x.d<rx[rx.length-1].d)):null;
+  let prev=null;
+  const perHtml=rx.map((r,i)=>{
+    const nx=rx[i+1],st=bpStat(sorted.filter(v=>v.d>=r.d&&(!nx||v.d<nx.d)));
+    const ds=st&&prev?st.s-prev.s:null,dd=st&&prev?st.t-prev.t:null;if(st)prev=st;
+    return bpBoxHtml(`Đơn ${vnDate(r.d)}${nx?' – '+vnDate(nx.d):' – nay'}`,st,'','Chưa có số đo',ds,dd);
+  }).join('');
+  const bullets=[];
+  if(s7)bullets.push(`7 ngày cuối: ${s7.s}/${s7.t} mmHg, nhịp ${s7.u??'–'}.`);
+  if(s30){const hi=m30.filter(x=>x.s>=135||x.t>=85).length,lo=m30.filter(x=>x.s<95||x.t<60).length,fa=m30.filter(x=>(x.u||0)>100).length;bullets.push(`30 ngày: ${hi}/${s30.n} lần ≥ 135/85, ${lo} lần thấp (<95/60), ${fa} lần nhịp >100.`)}
+  return`
+    <div class="card">
+      <h2>Ghi nhận huyết áp</h2>
+      <div class="grid2"><div><label>Ngày đo</label><input id="bpD" type="date" value="${today()}"></div><div><label>Thời điểm</label><select id="bpH"><option>Sáng</option><option>Tối</option></select></div></div>
+      <div class="grid3" style="margin-top:8px"><div><label>Tâm thu</label><input id="bpS" type="number" placeholder="120"></div><div><label>Tâm trương</label><input id="bpT" type="number" placeholder="78"></div><div><label>Nhịp tim</label><input id="bpU" type="number" placeholder="72"></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary grow" onclick="addBp()">Lưu số đo</button><label class="btn" style="margin:0;cursor:pointer">Omron CSV<input type="file" accept=".csv,text/csv" style="display:none" onchange="importOmron(this.files[0])"></label></div>
+    </div>
+    <div class="card"><h2>Biểu đồ 30 lần đo gần nhất</h2>${bpChartSvg(sorted)}</div>
+    ${sorted.length?`<div class="card">
+      <h2>Báo cáo huyết áp</h2>
+      ${bpBoxHtml('Trung bình 30 ngày gần nhất',s30)}
+      ${bpBoxHtml('Giữa 2 đơn thuốc gần nhất',rx.length>=2?between:null,'blue',rx.length>=2?'Chưa có số đo':'Cần lưu ít nhất 2 đơn thuốc.')}
+      ${perHtml?`<div style="margin-top:10px"><div class="muted" style="font-weight:700;margin-bottom:6px;color:var(--primary)">Theo từng đơn thuốc</div>${perHtml}</div>`:''}
+      ${bullets.length?`<div style="margin-top:10px"><div class="muted" style="font-weight:700;color:var(--primary)">Tình trạng hiện tại</div><ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)">${bullets.map(b=>`<li>${hlBp(b)}</li>`).join('')}</ul></div>`:''}
+    </div>`:''}
+    <div class="card"><h2>Lịch sử đo (${D.bp.length})</h2><div class="table-wrap"><table><tr><th>Ngày</th><th>Số đo</th><th>Nhịp</th><th></th></tr>${D.bp.map((r,i)=>[r,i]).sort((a,b)=>(b[0].d+(b[0].h||'')).localeCompare(a[0].d+(a[0].h||''))).slice(0,50).map(([r,i])=>`<tr><td>${vnDate(r.d)} ${E(r.h)}</td><td><b class="${r.s>=135||r.t>=85?'red':''}">${r.s}/${r.t}</b></td><td><b>${r.u??'–'}</b></td><td><button class="btn sm danger" onclick="delBp(${i})">Xóa</button></td></tr>`).join('')}</table></div></div>`;
+}
+function addBp(){
+  const d=$('bpD').value,h=$('bpH').value,s=+$('bpS').value,t=+$('bpT').value,u=$('bpU').value?+$('bpU').value:null;
+  if(!d||s<40||s>300||t<20||t>200)return toast('Nhập tâm thu/tâm trương hợp lệ.');
+  if(D.bp.some(x=>x.d===d&&x.h===h&&x.s===s&&x.t===t&&(x.u||null)===u))return toast('Dữ liệu huyết áp này đã có trên hệ thống.');
+  D.bp.push({d,h,s,t,u});save();render();toast('Đã lưu huyết áp.');
+}
+function delBp(i){D.bp.splice(i,1);save();render()}
+function importOmron(f){
+  if(!f)return;const fr=new FileReader();
+  fr.onload=()=>{
+    const lines=String(fr.result||'').split(/\r?\n/).filter(Boolean);let add=0,dup=0;
+    for(const l of lines){const m=l.match(/(\d{4}[\/-]\d{1,2}[\/-]\d{1,2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{4}).*?(\d{2,3})[,;\s]+(\d{2,3})(?:[,;\s]+(\d{2,3}))?/);if(!m)continue;const d=parseDate(m[1]),s=+m[2],t=+m[3],u=m[4]?+m[4]:null;if(!d||s<40||s>300||t<20||t>200)continue;if(D.bp.some(x=>x.d===d&&x.s===s&&x.t===t&&(x.u||null)===u)){dup++;continue}D.bp.push({d,h:'Omron',s,t,u});add++}
+    save();render();toast(add?`Đã nhập ${add} bản ghi (${dup} trùng bỏ qua).`:'Dữ liệu này đã có hoặc file không hợp lệ.');
+  };fr.readAsText(f);
+}
+
+function renderLab(){
+  const groups={};
+  D.lab.forEach(r=>{const g=r.g||labRef(r.n)[2]||'Sinh hóa';(groups[g]=groups[g]||[]).push(r)});
+  return`
+    <div class="card">
+      <h2>Nhập kết quả xét nghiệm</h2>
+      <div class="grid2"><div><label>Ngày XN</label><input id="labD" type="date" value="${today()}"></div><div><label>Nhóm</label><select id="labG"><option>Sinh hóa</option><option>Công thức máu</option><option>Nước tiểu</option></select></div></div>
+      <div class="grid3" style="margin-top:8px"><div><label>Tên chỉ số</label><input id="labN" placeholder="eGFR, SG, Kali"></div><div><label>Kết quả</label><input id="labV" placeholder="1.015 / Âm tính"></div><div><label>Đơn vị</label><input id="labU" placeholder="mmol/L"></div></div>
+      <div style="margin-top:8px"><label>Khoảng tham chiếu</label><input id="labR" placeholder="vd Nam: 62-106; Nữ: 44-80"></div>
+      <button class="btn primary" style="width:100%;margin-top:10px" onclick="addLab()">Lưu chỉ số</button>
+    </div>
+    <div class="info-box"><b>Ghi chú:</b> Bảng hiển thị các kết quả xét nghiệm gần nhất; nhấp vào từng chỉ số để xem biểu đồ tăng giảm.</div>
+    ${['Sinh hóa','Công thức máu','Nước tiểu'].filter(g=>groups[g]).map(g=>{
+      const items=groups[g],names=[...new Set(items.map(x=>x.n))].sort();
+      const body=labGroupOpen[g]?names.map(n=>{
+        const hist=items.filter(x=>x.n===n).sort((a,b)=>a.d.localeCompare(b.d));
+        const last=hist[hist.length-1],val=fmtLab(n,last.v),rr=last.r||labRef(n)[1],st=labStatus(n,val,rr);
+        const chart=selLab===n?`<tr><td colspan="3">${hist.map(h=>`${shortDate(h.d)}: <b>${E(fmtLab(n,h.v))}</b>`).join(' → ')}</td></tr>`:'';
+        return`<tr style="cursor:pointer" onclick="selLab=selLab==='${E(n)}'?'':'${E(n)}';render()"><td><b>${E(n)}</b><div class="muted">${vnDate(last.d)}</div></td><td><b class="${st?'red':''}">${E(val)}</b> <span class="muted">${E(last.u||labRef(n)[0])}</span></td><td class="muted">${E(dispRef(rr))}</td></tr>${chart}`;
+      }).join(''):'';
+      return`<div class="card"><div class="row" style="cursor:pointer" onclick="labGroupOpen['${g}']=!labGroupOpen['${g}'];render()"><h3 class="grow" style="margin:0">${g} (${names.length})</h3><span class="muted">${labGroupOpen[g]?'▲':'▼'}</span></div>${labGroupOpen[g]?`<div class="table-wrap" style="margin-top:8px"><table><tr><th>Chỉ số</th><th>Gần nhất</th><th>Ngưỡng</th></tr>${body}</table></div>`:''}</div>`;
+    }).join('')||'<div class="card"><p class="muted">Chưa có dữ liệu xét nghiệm.</p></div>'}`;
+}
+function addLab(){
+  const d=$('labD').value,g=$('labG').value,n=$('labN').value.trim(),vRaw=$('labV').value.trim(),u=$('labU').value.trim(),r=vnOnly($('labR').value.trim());
+  if(!d||!n||!vRaw)return toast('Nhập đầy đủ ngày, tên chỉ số và kết quả.');
+  const v=fmtLab(n,vRaw);
+  const dup=D.lab.some(x=>x.d===d&&normKey(x.n)===normKey(n)&&fmtLab(x.n,x.v).toLowerCase()===v.toLowerCase());
+  if(dup)return toast('Dữ liệu xét nghiệm này đã có trên hệ thống.');
+  D.lab.push({d,g,n,v,u,r});if(u||r)D.ref[n]=[u,r,g];save();render();toast('Đã lưu chỉ số.');
+}
+
+function renderRx(){
+  const sorted=[...D.rx].sort((a,b)=>a.d.localeCompare(b.d));
+  const rev=[...sorted].reverse();
+  const td=today();
+  return`
+    <div class="card">
+      <h2>Thêm đơn thuốc mới</h2>
+      <div class="muted" style="margin-bottom:8px">Đơn mua ngoài / BHYT cùng ngày sẽ tự gộp &amp; cộng dồn thuốc trùng hoạt chất/biệt dược.</div>
+      <div class="grid2"><div><label>Ngày ký đơn</label><input id="rxD" type="date" value="${td}"></div><div><label>Số ngày thuốc</label><input id="rxN" type="number" placeholder="30"></div></div>
+      <div style="margin-top:8px"><label>Ngày hẹn tái khám (tùy chọn)</label><input id="rxFu" type="date"></div>
+      <div style="margin-top:8px"><label>Thuốc và cách dùng</label><textarea id="rxX" rows="4" placeholder="1. Irbesartan 150mg — 42 viên&#10;   Ngày 1 lần, mỗi lần 1 viên sau ăn"></textarea></div>
+      <div style="margin-top:8px"><label class="btn" style="width:100%;margin:0">Đính kèm ảnh/PDF đơn thuốc (lưu trong app)<input id="rxFile" type="file" accept="image/*,application/pdf" style="display:none"></label></div>
+      <button class="btn primary" style="width:100%;margin-top:10px" onclick="addRx()">Lưu đơn thuốc</button>
+    </div>
+    ${rev.map((rx,idx)=>{
+      const cnt=attCounts[rx.d]||0;
+      const showFu=idx===0&&rx.fu&&rx.fu>=td;
+      const fuHtml=showFu?`<div class="fu-box"><div class="grow"><b class="blue">Hẹn tái khám: ${vnDate(rx.fu)}</b><div class="muted">${rx.rem?'Đang nhắc trước 3 ngày &amp; 1 ngày':'Nhắc trước 3 ngày &amp; 1 ngày'}</div></div><button class="btn sm ${rx.rem?'danger':''}" onclick="toggleRem('${rx.d}')">${rx.rem?'Hủy':'Nhắc hẹn'}</button></div>`:'';
+      return`<div class="card">
+        <div class="row">
+          <div class="grow"><h3 style="margin:0;color:var(--primary)">Đơn thuốc ngày ${vnDate(rx.d)}</h3><div class="muted">${rx.n?rx.n+' ngày thuốc':'Chưa ghi số ngày'}</div></div>
+          <button class="icon-btn" title="Xem đơn thuốc đã lưu" onclick="openRxFiles('${rx.d}')" style="color:var(--blue)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>${cnt?`<span class="badge">${cnt}</span>`:''}</button>
+          <button class="icon-btn" title="Xóa đơn" onclick="delRx('${rx.d}')" style="color:var(--red)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+        </div>
+        ${fuHtml}
+        <pre style="white-space:pre-wrap;font:14px/1.55 system-ui,sans-serif;margin:10px 0 0">${E(rx.x)}</pre>
+      </div>`;
+    }).join('')||'<div class="card"><p class="muted">Chưa có đơn thuốc nào.</p></div>'}`;
+}
+async function addRx(){
+  const d=$('rxD').value,x=$('rxX').value.trim(),n=$('rxN').value?+$('rxN').value:null,fu=$('rxFu').value||null,fi=$('rxFile').files[0];
+  if(!d||!x)return toast('Nhập ngày và danh sách thuốc.');
+  const existing=D.rx.find(r=>r.d===d);
+  if(existing){
+    if(normKey(existing.x)===normKey(x))return toast(`Đơn thuốc ngày ${vnDate(d)} đã có trên hệ thống.`);
+    const m=mergeRxText(existing.x,x);
+    existing.x=m.text;if(n)existing.n=Math.max(existing.n||0,n);if(fu){existing.fu=fu;existing.rem=false}
+    if(fi)await idbAddFile(d,fi);
+    save();render();toast(`Đã gộp vào đơn ${vnDate(d)} (cộng dồn ${m.merged}, thêm ${m.added}).`);
+  }else{
+    D.rx.push({d,x,n,fu,rem:false});
+    if(fi)await idbAddFile(d,fi);
+    save();render();toast(`Đã lưu đơn thuốc ngày ${vnDate(d)}.`);
+  }
+}
+function toggleRem(d){const r=D.rx.find(x=>x.d===d);if(!r)return;r.rem=!r.rem;save();render();toast(r.rem?'Đã bật nhắc hẹn tái khám.':'Đã hủy nhắc hẹn.')}
+async function delRx(d){if(!confirm(`Xóa đơn thuốc ngày ${vnDate(d)}?`))return;D.rx=D.rx.filter(x=>x.d!==d);await idbDeleteByDate(d);save();render();toast('Đã xóa đơn thuốc.')}
+
+async function openRxFiles(date){
+  const files=await idbListFiles(date);
+  $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2 style="margin:0 0 4px">Đơn thuốc đã lưu (${vnDate(date)})</h2>
+    <div class="muted" style="margin-bottom:10px">${files.length} tệp lưu trữ ngay trong trình duyệt</div>
+    <label class="btn" style="width:100%;margin-bottom:8px">Thêm ảnh / PDF đơn thuốc<input type="file" accept="image/*,application/pdf" style="display:none" onchange="attachMoreRx('${date}',this.files[0])"></label>
+    ${files.map(f=>`<div class="att-item"><div class="row" style="margin-bottom:6px"><b class="grow">${E(f.name)}</b><button class="btn sm danger" onclick="rmRxFile('${date}','${f.id}')">Xóa</button></div>${f.type.includes('pdf')?`<iframe src="${f.dataUrl}"></iframe>`:`<img src="${f.dataUrl}" alt="Đơn thuốc">`}</div>`).join('')||'<p class="muted">Chưa có ảnh/PDF đơn thuốc lưu cho ngày này.</p>'}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Đóng</button></div>
+  </div></div>`;
+}
+async function attachMoreRx(date,f){if(!f)return;await idbAddFile(date,f);openRxFiles(date);toast('Đã lưu tệp đơn thuốc.')}
+async function rmRxFile(date,id){await idbDeleteFile(id);openRxFiles(date);toast('Đã xóa tệp.')}
+
+function renderCost(){
+  const sorted=[...D.cost].sort((a,b)=>b.d.localeCompare(a.d));
+  return`
+    <div class="card">
+      <h2>Nhập chi phí KCB</h2>
+      <div class="grid2"><div><label>Ngày KCB</label><input id="cD" type="date" value="${today()}"></div><div><label>Đầu mục</label><select id="cG">${CG.map((x,i)=>`<option value="${i}" ${i===3?'selected':''}>${x}</option>`).join('')}</select></div></div>
+      <div class="grid2" style="margin-top:8px"><div><label>BHYT</label><input id="cBh" type="number" placeholder="0"></div><div><label>Tự trả</label><input id="cS" type="number" placeholder="0"></div></div>
+      <button class="btn primary" style="width:100%;margin-top:10px" onclick="addCost()">Lưu khoản chi</button>
+    </div>
+    ${sorted.map(v=>{
+      const bh=v.lines.reduce((s,l)=>s+(l.bh||0),0),sf=v.lines.reduce((s,l)=>s+(l.s||0),0),tot=bh+sf;
+      const days=v.days||(D.rx.find(x=>x.d===v.d)?.n)||0;
+      const catRows=CG.map((lbl,gi)=>{const sum=v.lines.filter(l=>l.g===gi).reduce((s,l)=>s+(l.bh||0)+(l.s||0),0);return sum>0?`<div class="cat-row"><span>${lbl}</span><span class="money">${money(sum)}</span></div>`:''}).join('');
+      return`<div class="card">
+        <div class="row"><h3 class="grow" style="margin:0;color:var(--primary)">Đợt KCB ngày ${vnDate(v.d)}</h3><button class="icon-btn" title="Xóa đợt KCB" onclick="delCostVisit('${v.d}')" style="color:var(--red)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div>
+        <div class="row" style="margin:10px 0">${donutSvg(bh,sf)}<div class="grow"><div style="margin-bottom:8px"><span class="pill" style="background:rgba(22,163,74,.14);color:var(--green)">BHYT</span><div class="money" style="margin-top:2px">${money(bh)} (${tot?Math.round(bh*1000/tot)/10:0}%)</div></div><div><span class="pill" style="background:rgba(220,38,38,.14);color:var(--red)">Tự trả</span><div class="money" style="margin-top:2px">${money(sf)} (${tot?Math.round(sf*1000/tot)/10:0}%)</div></div></div></div>
+        <div style="border-top:1px solid var(--line)">${catRows}</div>
+        <div class="row" style="margin-top:10px"><input id="cd_${v.d}" type="number" value="${days||''}" placeholder="Số ngày thuốc" style="flex:1"><button class="btn" onclick="saveCostDays('${v.d}')">Lưu ngày</button></div>
+        <div class="cost-month">Chi phí KCB / tháng: ${days>0?`${money(tot/days*30)} (${days} ngày)`:'nhập số ngày uống thuốc'}</div>
+      </div>`;
+    }).join('')||'<div class="card"><p class="muted">Chưa có chi phí KCB.</p></div>'}`;
+}
+function addCost(){
+  const d=$('cD').value,g=+$('cG').value,bh=+$('cBh').value||0,s=+$('cS').value||0;
+  if(!d||bh+s<=0)return toast('Nhập BHYT hoặc Tự trả lớn hơn 0.');
+  let v=D.cost.find(x=>x.d===d);if(!v){v={d,days:0,lines:[]};D.cost.push(v)}
+  if(v.lines.some(l=>l.g===g&&(l.bh||0)===bh&&(l.s||0)===s))return toast('Dữ liệu chi phí này đã có, không cộng trùng.');
+  v.lines.push({g,n:CG[g],bh,s});save();render();toast(`Đã lưu ${CG[g]}.`);
+}
+function delCostVisit(d){if(!confirm(`Xóa toàn bộ chi phí đợt KCB ngày ${vnDate(d)}?`))return;D.cost=D.cost.filter(x=>x.d!==d);save();render();toast('Đã xóa đợt KCB.')}
+function saveCostDays(d){const n=+$('cd_'+d).value;if(!n||n<1||n>365)return toast('Nhập số ngày từ 1–365.');const v=D.cost.find(x=>x.d===d);if(v){v.days=n;save();render();toast('Đã lưu số ngày.')}}
+
+function openFollowUp(){
+  const fu=latestActiveFollowUp();
+  $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2 style="margin:0 0 8px">Lịch hẹn tái khám</h2>
+    ${fu?`<div class="fu-box"><div class="grow"><b class="blue">${vnDate(fu.fu)}</b><div class="muted">Từ đơn thuốc ngày ${vnDate(fu.d)}</div></div><button class="btn sm ${fu.rem?'danger':''}" onclick="toggleRem('${fu.d}');openFollowUp()">${fu.rem?'Hủy nhắc':'Nhắc hẹn'}</button></div>`:'<p class="muted">Không có lịch hẹn tái khám sắp tới.</p>'}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">Đóng</button></div>
+  </div></div>`;
+}
+function openProfile(){
+  $('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2 style="margin:0 0 10px">Hồ sơ cá nhân &amp; Sao lưu</h2>
+    <div class="row" style="margin-bottom:10px"><label class="btn" style="margin:0">Chọn ảnh đại diện<input type="file" accept="image/*" style="display:none" onchange="pickAvatar(this.files[0])"></label><button class="btn" onclick="toggleTheme()">Đổi giao diện</button></div>
+    <div class="grid2"><div><label>Họ tên</label><input id="pN" value="${E(D.p.name||'')}"></div><div><label>Giới tính</label><select id="pG"><option ${D.p.gender==='Nam'?'selected':''}>Nam</option><option ${D.p.gender==='Nữ'?'selected':''}>Nữ</option></select></div></div>
+    <div class="grid3" style="margin-top:8px"><div><label>Năm sinh</label><input id="pY" type="number" value="${E(D.p.y||'')}"></div><div><label>Chiều cao (cm)</label><input id="pH" type="number" value="${E(D.p.h||'')}"></div><div><label>Cân nặng (kg)</label><input id="pW" type="number" step="0.1" value="${E(D.p.w||'')}"></div></div>
+    <div style="margin-top:8px"><label>Bệnh lý theo dõi</label><select id="pC">${CONDS.map(c=>`<option ${(D.p.cond||'Bệnh thận mạn')===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <button class="btn primary" style="width:100%;margin-top:10px" onclick="saveProf()">Lưu hồ sơ</button>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+    <div class="row"><button class="btn grow" onclick="exportJson()">Xuất JSON</button><label class="btn grow" style="margin:0">Nhập JSON<input type="file" accept=".json,application/json" style="display:none" onchange="importJson(this.files[0])"></label></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Đóng</button></div>
+  </div></div>`;
+}
+function saveProf(){D.p={name:$('pN').value.trim(),gender:$('pG').value,y:$('pY').value,h:$('pH').value,w:$('pW').value,cond:$('pC').value};save();closeModal();render();toast('Đã lưu hồ sơ.')}
+function pickAvatar(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{meta.avatar=fr.result;saveMeta();render();toast('Đã cập nhật ảnh đại diện.')};fr.readAsDataURL(f)}
+function toggleTheme(){meta.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=meta.theme;saveMeta()}
+function exportJson(){const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HoSoSucKhoe_backup.json';a.click();toast('Đã xuất file JSON sao lưu.')}
+function importJson(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);D=Object.assign(D,o);if(D.cost)D.cost.forEach(v=>(v.lines||[]).forEach(l=>{if(l.tt>0){l.bh=l.tt;delete l.tt}}));save();closeModal();render();toast('Đã khôi phục dữ liệu từ JSON.')}catch(e){toast('File JSON không hợp lệ.')}};fr.readAsText(f)}
+function closeModal(){$('modalRoot').innerHTML=''}
+
+// Horizontal swipe between tabs
+let sx=0,sy=0;
+document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+  if($('modalRoot').innerHTML)return;
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.8){
+    if(dx<0&&tab<4){tab++;render()}else if(dx>0&&tab>0){tab--;render()}
+  }
+},{passive:true});
+
+refreshAttCounts();
+render();
+</script>
+</body>
+</html>

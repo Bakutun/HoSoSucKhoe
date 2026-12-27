@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDate(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTs(t) {
+      return t is timestamp && t <= request.time;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId
+        && data.name is string && data.name.size() <= 120
+        && (!('birthYear' in data) || (data.birthYear is int && data.birthYear >= 1900 && data.birthYear <= 2100))
+        && (!('gender' in data) || data.gender in ['Nam', 'Nữ'])
+        && (!('condition' in data) || (data.condition is string && data.condition.size() <= 100))
+        && (!('heightCm' in data) || ((data.heightCm is int || data.heightCm is float) && data.heightCm >= 30 && data.heightCm <= 260))
+        && (!('currentWeightKg' in data) || ((data.currentWeightKg is int || data.currentWeightKg is float) && data.currentWeightKg >= 1 && data.currentWeightKg <= 400))
+        && isValidTs(data.createdAt)
+        && isValidTs(data.updatedAt);
+    }
+
+    function isValidWeight(data, userId) {
+      return data.userId == userId
+        && isValidDate(data.date)
+        && (data.weightKg is int || data.weightKg is float) && data.weightKg > 0 && data.weightKg <= 400
+        && isValidTs(data.createdAt)
+        && isValidTs(data.updatedAt);
+    }
+
+    function isValidBp(data, userId) {
+      return data.userId == userId
+        && isValidDate(data.date)
+        && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 20
+        && data.systolic is int && data.systolic >= 40 && data.systolic <= 300
+        && data.diastolic is int && data.diastolic >= 20 && data.diastolic <= 200
+        && (!('pulse' in data) || (data.pulse is int && data.pulse >= 20 && data.pulse <= 260))
+        && isValidTs(data.createdAt)
+        && isValidTs(data.updatedAt);
+    }
+
+    function isValidLab(data, userId) {
+      return data.userId == userId
+        && isValidDate(data.date)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && (!('numericValue' in data) || (data.numericValue is int || data.numericValue is float))
+        && data.textValue is string && data.textValue.size() >= 1 && data.textValue.size() <= 120
+        && data.unit is string && data.unit.size() <= 40
+        && data.refRange is string && data.refRange.size() <= 120
+        && data.groupName in ['Sinh hóa', 'Công thức máu', 'Nước tiểu']
+        && isValidTs(data.createdAt)
+        && isValidTs(data.updatedAt);
+    }
+
+    function isValidPrescription(data, userId) {
+      return data.userId == userId
+        && isValidDate(data.date)
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 15000
+        && (!('durationDays' in data) || (data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 365))
+        && (!('followUpDate' in data) || isValidDate(data.followUpDate))
+        && (!('reminderEnabled' in data) || data.reminderEnabled is bool)
+        && isValidTs(data.createdAt)
+        && isValidTs(data.updatedAt);
+    }
+
+    function isValidCostLine(data, userId) {
+      return data.userId == userId
+        && isValidDate(data.visitDate)
+        && data.categoryIndex is int && data.categoryIndex >= 0 && data.categoryIndex <= 4
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 240
+        && data.selfPay is int && data.selfPay >= 0 && data.selfPay <= 1000000000
+        && data.bhyt is int && data.bhyt >= 0 && data.bhyt <= 1000000000
+        && (!('bhytOffRoute' in data) || (data.bhytOffRoute is int && data.bhytOffRoute >= 0 && data.bhytOffRoute <= 1000000000))
+        && (!('sourceKey' in data) || (data.sourceKey is string && data.sourceKey.size() <= 300))
+        && isValidTs(data.createdAt)
+        && isValidTs(data.updatedAt);
+    }
+
+    function isValidCostVisit(data, userId) {
+      return data.userId == userId
+        && isValidDate(data.visitDate)
+        && data.days is int && data.days >= 1 && data.days <= 365
+        && isValidTs(data.createdAt)
+        && isValidTs(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().keys().hasAll(['userId', 'name', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['userId', 'name', 'birthYear', 'gender', 'condition', 'heightCm', 'currentWeightKg', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'birthYear', 'gender', 'condition', 'heightCm', 'currentWeightKg', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /weights/{weightId} {
+        allow get: if isOwner(userId) && isValidId(weightId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(weightId)
+          && isValidWeight(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'date', 'weightKg', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'date', 'weightKg', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(weightId)
+          && isValidWeight(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'weightKg', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(weightId);
+      }
+
+      match /bp_records/{bpId} {
+        allow get: if isOwner(userId) && isValidId(bpId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(bpId)
+          && isValidBp(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'date', 'timeLabel', 'systolic', 'diastolic', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'date', 'timeLabel', 'systolic', 'diastolic', 'pulse', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(bpId)
+          && isValidBp(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'timeLabel', 'systolic', 'diastolic', 'pulse', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(bpId);
+      }
+
+      match /lab_records/{labId} {
+        allow get: if isOwner(userId) && isValidId(labId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(labId)
+          && isValidLab(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'date', 'name', 'textValue', 'unit', 'refRange', 'groupName', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'date', 'name', 'numericValue', 'textValue', 'unit', 'refRange', 'groupName', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(labId)
+          && isValidLab(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'name', 'numericValue', 'textValue', 'unit', 'refRange', 'groupName', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(labId);
+      }
+
+      match /prescriptions/{rxId} {
+        allow get: if isOwner(userId) && isValidId(rxId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(rxId)
+          && isValidPrescription(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'date', 'text', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'date', 'text', 'durationDays', 'followUpDate', 'reminderEnabled', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(rxId)
+          && isValidPrescription(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'text', 'durationDays', 'followUpDate', 'reminderEnabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(rxId);
+      }
+
+      match /cost_lines/{lineId} {
+        allow get: if isOwner(userId) && isValidId(lineId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(lineId)
+          && isValidCostLine(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'visitDate', 'categoryIndex', 'name', 'selfPay', 'bhyt', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'visitDate', 'categoryIndex', 'name', 'selfPay', 'bhyt', 'bhytOffRoute', 'sourceKey', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(lineId)
+          && isValidCostLine(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['visitDate', 'categoryIndex', 'name', 'selfPay', 'bhyt', 'bhytOffRoute', 'sourceKey', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(lineId);
+      }
+
+      match /cost_visits/{visitId} {
+        allow get: if isOwner(userId) && isValidId(visitId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(visitId)
+          && isValidCostVisit(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'visitDate', 'days', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'visitDate', 'days', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(visitId)
+          && isValidCostVisit(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['visitDate', 'days', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(visitId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Hồ sơ sức khoẻ",
+  "description": "Ứng dụng quản lý sức khỏe bệnh mạn tính: theo dõi huyết áp, xét nghiệm, đơn thuốc, hẹn tái khám, chi phí KCB và quét ảnh phiếu thuốc/xét nghiệm bằng AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
